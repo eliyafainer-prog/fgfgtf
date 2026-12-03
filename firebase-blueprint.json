@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Master tournament state, stage locks, bracket table assignments, and financial model constants.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["groups", "top16", "final", "completed"] },
+        "isPublic": { "type": "boolean" },
+        "entryFee": { "type": "number" },
+        "prizeFirst": { "type": "number" },
+        "prizeSecond": { "type": "number" },
+        "prizeThird": { "type": "number" },
+        "pizzaBudget": { "type": "number" },
+        "groupsLocked": { "type": "boolean" },
+        "top16Locked": { "type": "boolean" },
+        "finalLocked": { "type": "boolean" },
+        "top16Table0": { "type": "array" },
+        "top16Table1": { "type": "array" },
+        "top16Table2": { "type": "array" },
+        "top16Table3": { "type": "array" },
+        "finalTable": { "type": "array" },
+        "championId": { "type": "string", "maxLength": 64 },
+        "runnerUpId": { "type": "string", "maxLength": 64 },
+        "thirdPlaceId": { "type": "string", "maxLength": 64 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "stage", "isPublic", "entryFee", "prizeFirst", "prizeSecond", "prizeThird",
+        "pizzaBudget", "groupsLocked", "top16Locked", "finalLocked",
+        "top16Table0", "top16Table1", "top16Table2", "top16Table3", "finalTable",
+        "championId", "runnerUpId", "thirdPlaceId", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "Public participant record without PII or financial information.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "groupIndex": { "type": "number" },
+        "seatIndex": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "name", "groupIndex", "seatIndex", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Single 4-player board game match record with dual rank (1-4) and exact Victory Points (VP) entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stage": { "type": "string", "enum": ["groups", "top16", "final"] },
+        "tableIndex": { "type": "number" },
+        "gameNumber": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "isPublic": { "type": "boolean" },
+        "p1Id": { "type": "string", "maxLength": 64 },
+        "p1Rank": { "type": "number" },
+        "p1Vp": { "type": "number" },
+        "p2Id": { "type": "string", "maxLength": 64 },
+        "p2Rank": { "type": "number" },
+        "p2Vp": { "type": "number" },
+        "p3Id": { "type": "string", "maxLength": 64 },
+        "p3Rank": { "type": "number" },
+        "p3Vp": { "type": "number" },
+        "p4Id": { "type": "string", "maxLength": 64 },
+        "p4Rank": { "type": "number" },
+        "p4Vp": { "type": "number" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "tournamentId", "stage", "tableIndex", "gameNumber", "status", "isPublic",
+        "p1Id", "p1Rank", "p1Vp", "p2Id", "p2Rank", "p2Vp",
+        "p3Id", "p3Rank", "p3Vp", "p4Id", "p4Rank", "p4Vp",
+        "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Admin-only private entry fee tracking record (50 ILS per player).",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paid": { "type": "boolean" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["bit", "paybox", "cash", "unpaid"] },
+        "note": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerId", "tournamentId", "paid", "amount", "method", "note", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Admin-only tracking for Pizza Shemesh & drinks expenses across tables.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["pizza", "drinks", "other"] },
+        "tableLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "category", "tableLabel", "amount", "note", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly registered tournament administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Root tournament configuration and stage progression state."
+    },
+    "/tournaments/{tournamentId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Public 32-player roster and group assignments."
+    },
+    "/tournaments/{tournamentId}/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Public match results for Group Stage (24 games), Top 16 (8 games), and Final (3 games)."
+    },
+    "/tournaments/{tournamentId}/payments/{playerId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Admin-only private entry fee payment records."
+    },
+    "/tournaments/{tournamentId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Admin-only Pizza Shemesh and drinks expense ledger."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin allowlist registry."
+    }
+  }
+}
